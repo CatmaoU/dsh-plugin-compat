@@ -1,0 +1,31 @@
+{
+  "name": "dsh-plugin-compat",
+  "version": "0.1.0",
+  "description": "DSH 插件兼容层(Plugin Compat):规则驱动的兼容/共存修复宿主。v0.1.0 内置 skin-market-protect 规则——让被皮肤市场目录误登记为皮肤的 gal-view / dsh-reasoning-effort / dsh-skin-market 免遭 reconcile 自动禁用,三者共存且正常运行;任意实例/任意时机写回的禁用行会被自动清理并拉回启用态。后续所有插件兼容问题统一以兼容规则追加在本插件。",
+  "type": "module",
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/rules.js && node --check lib/market-protect.js && node --check lib/patch-clean.js && node --check lib/market-lifecycle.js",
+    "pack": "npm pack"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.1.0-rc.5"
+  },
+  "license": "MIT"
+}

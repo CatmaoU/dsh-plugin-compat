@@ -1,0 +1,4 @@
+# dsh-plugin-compat:挂 host 半,启动时注入皮肤市场保护并自愈(全插件兼容层入口)
+- insert:
+    - id: dsh-plugin-compat
+      name: dsh-plugin-compat

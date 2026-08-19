@@ -1,0 +1,12 @@
+# Build output (npm pack)
+*.tgz
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+*.log
+node_modules/
+# Local backups produced by the plugin's own idempotent patching
+*-prebak
+*-tmp.mjs
+.undo-tmp
