@@ -10,6 +10,20 @@
 
 ---
 
+## v0.2.1 调整(在 v0.2.0 布局修复基础上)
+
+- 隐藏「展开工具调用」的说明文字「新到达的工具调用自动展开」
+  (`.dshe-toolx-desc` `display: none`),开关行恢复单行 32px,与记忆系统同高;
+- **位置互换**:「临时会话」在上、「展开工具调用」在下
+  (wrapper children 顺序 = `[.dss-footer-icon, .dshe-toolx-toggle]`);
+- 「临时会话」label 字体对齐记忆系统:13px / 400 / line-height normal
+  (实测 `.NS3bAW_entryLabel` 即 13px 常规);
+- 「展开工具调用」title 字体与大小**保持不变**(14px / 600);
+- 其余 v0.2.0 机制(对齐 x=24/46、MutationObserver 守卫、client 半需完整重启
+  生效)不变。
+
+---
+
 ## v0.2.0 内置修复:sidebar 布局(展开工具调用 × 临时会话 冲突)
 
 ### 问题背景
@@ -26,7 +40,7 @@
   构建,hot reload 不重建,需重启 DSH 生效)。
 - `apply()` 在 DOM 中就绪后把两个控件**移动**到 `.dpc-toolbar` 包裹容器,
   插在「记忆系统」(`.NS3bAW_entry`)与「工作区」(`.qDHVXG_sectionHeader`)
-  之间(展开在前、临时会话在后,保留 footer 原有相对次序)。
+  之间(v0.2.0 展开在前、临时在后;v0.2.1 起互换,临时会话在上)。
 - 样式对齐「记忆系统」按钮:图标起 x=24(容器 padding-left 12px)、文字首字
   x=46(icon 14px + 8px gap),行高 32px,扁平无边框。
 - `MutationObserver` 守卫:React 重渲染把元素移回 footer / wrapper 丢失时
@@ -38,9 +52,9 @@
 
 ```bash
 # 12811 第二实例(完整启动)实测:
-#  - wrapper .dpc-toolbar 位于记忆系统与工作区之间,children=[.dshe-toolx-toggle, .dss-footer-icon]
+#  - wrapper .dpc-toolbar 位于记忆系统与工作区之间,children=[.dss-footer-icon, .dshe-toolx-toggle](v0.2.1)
 #  - 展开开关 icon x=24 / title x=46;临时会话 svg x=24 / label x=46(与记忆系统一致)
-#  - footer 中两个控件消失(y760 → y176/237),0 console error
+#  - desc 说明文字隐藏,两行均为单行 32px,0 console error
 ```
 
 ---
@@ -138,7 +152,7 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\web\cordis.patch.yml" -Patte
 ```bash
 dsh plugin --profile web add github:CatmaoU/dsh-plugin-compat
 # 或本地 tgz:
-dsh plugin --profile web install ./dsh-plugin-compat-0.2.0.tgz
+dsh plugin --profile web install ./dsh-plugin-compat-0.2.1.tgz
 ```
 
 重启 DSH 后,插件在每次启动时自动完成:市场注入 + patch 巡检 + 装载器回拉
