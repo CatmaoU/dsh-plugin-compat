@@ -21,16 +21,19 @@ const check = (code, label) => {
 const realLifecycle = 'C:/Users/iMuli/.dsh/profiles/web/node_modules/dsh-skin-market/lib/lifecycle.js';
 assert(existsSync(realLifecycle), `真实 lifecycle.js 存在: ${realLifecycle}`);
 const src = readFileSync(realLifecycle, 'utf8');
-assert(!isPatched(src), '原始文件尚未注入');
+const alreadyPatched = isPatched(src);
 const { code, changed } = buildPatchedSource(src);
-assert(changed === true, '原始文件应产生变更');
+if (alreadyPatched) {
+  assert(changed === false, '活体已注入:重复构建幂等(注入点与列表均最新)');
+} else {
+  assert(changed === true, '原始文件应产生变更');
+}
 check(code, 'lifecycle-patched');
 assert(code.includes("const __pluginCompatProtect = new Set(['gal-view','dsh-reasoning-effort','dsh-skin-market']); // dsh-plugin-compat"), '顶层 protect 常量注入');
 assert(code.includes('&& !__pluginCompatProtect.has(skin.package)'), 'replay installed 过滤注入');
 assert(code.includes('skin === undefined || __pluginCompatProtect.has(skin.package)'), '事件回调保护注入');
 assert(code.includes("throw new Error('protected by dsh-plugin-compat: managed outside the skin market')"), 'begin() 拦截注入');
-// 原始内容保留:比对剥离注入的关键行前后其余行数变化(A:+1,D:+2 净增 3)
-assert(code.split('\n').length >= src.split('\n').length + 3, '注入后行数合理增加(A:+1,D:+2)');
+assert(code.split('\n').length >= src.split('\n').length + (alreadyPatched ? 0 : 3), '注入后行数合理增加(A:+1,D:+2)');
 
 // ── 2. 幂等 + 升级路径 ────────────────────────────────────────────────
 const again = buildPatchedSource(code);

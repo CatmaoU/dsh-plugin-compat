@@ -10,6 +10,41 @@
 
 ---
 
+## v0.2.0 内置修复:sidebar 布局(展开工具调用 × 临时会话 冲突)
+
+### 问题背景
+
+「展开工具调用」开关(`dsh-tool-autoexpand` 注入的 `.dshe-toolx-toggle`)
+与「临时会话」按钮(`dsh-session-manager` 注入的 `.dss-footer-icon`)都锚定在
+侧边栏 footer 同一区域,实测相互重叠(`.dshe-toolx-toggle` y756 h58 vs
+`.dss-footer-icon` y760 h34,水平 x30-274 同为 footer 常量布局)。
+
+### 修复手段(client 半,`lib/client.js`)
+
+- 新增 `dsh.client` 声明(`platform: web` / `immediately: true`),bundle 伺服
+  于 `/plugins/dsh-plugin-compat/client.js`(注意:client 注册只在完整启动时
+  构建,hot reload 不重建,需重启 DSH 生效)。
+- `apply()` 在 DOM 中就绪后把两个控件**移动**到 `.dpc-toolbar` 包裹容器,
+  插在「记忆系统」(`.NS3bAW_entry`)与「工作区」(`.qDHVXG_sectionHeader`)
+  之间(展开在前、临时会话在后,保留 footer 原有相对次序)。
+- 样式对齐「记忆系统」按钮:图标起 x=24(容器 padding-left 12px)、文字首字
+  x=46(icon 14px + 8px gap),行高 32px,扁平无边框。
+- `MutationObserver` 守卫:React 重渲染把元素移回 footer / wrapper 丢失时
+  自动重新投影(500ms 节流)。
+- DOM 移动安全:React 合成事件挂在 root 委托上,控件自带监听随节点迁移,
+  不破坏原插件任何交互。
+
+### 验证
+
+```bash
+# 12811 第二实例(完整启动)实测:
+#  - wrapper .dpc-toolbar 位于记忆系统与工作区之间,children=[.dshe-toolx-toggle, .dss-footer-icon]
+#  - 展开开关 icon x=24 / title x=46;临时会话 svg x=24 / label x=46(与记忆系统一致)
+#  - footer 中两个控件消失(y760 → y176/237),0 console error
+```
+
+---
+
 ## v0.1.0 内置规则:skin-market-protect(皮肤市场误禁功能插件)
 
 ### 问题背景
@@ -84,22 +119,30 @@ Select-String -Path "$env:USERPROFILE\.dsh\profiles\web\cordis.patch.yml" -Patte
 
 以后任何插件兼容问题,按以下方式把补丁加进本插件:
 
-1. **在 `lib/rules.js` 的 `PROTECT` 数组扩展(皮肤市场类问题)**,或在
-   `lib/index.js` 的 `apply()` 中注册一条新的规则分支;
-2. 复杂规则建议独立成 `lib/<rule>-*.js`,规则内实现 apply/self-heal,
-   全部幂等;
-3. `node --check` + `npm run pack` 后重新安装;
-4. 在 README 的本节登记新规则。
+1. **皮肤市场类(误禁/误管理)**:在 `lib/rules.js` 的 `PROTECT` 数组扩展条目
+   (`{ id, package, rowId, why }`);
+2. **其它 host 侧规则**:在 `lib/index.js` 的 `apply()` 注册一条新的规则分支,
+   复杂规则独立成 `lib/<rule>-*.js`,规则内实现 apply/self-heal,全部幂等;
+3. **UI 布局类**:
+   - 在 `lib/client.js` 的 `apply()` 里按需扩展投影逻辑(
+     找不到元素会等待;DOM 重排一律走 wrapper + MutationObserver 守卫);
+   - `package.json` 保持 `dsh.client = { platform: 'web', inject: [], immediately: true }`
+     与 `exports["./client"]`;
+   - **client 半变更必须完整重启 DSH(或第二实例)才能生效**,hot reload 不重建
+     client 注册;
+   - `node --check` + `npm run check` + (`test-offline.mjs` 保持全绿);
+4. 在 README 的本节登记新修复/规则。
 
 ## 安装
 
 ```bash
 dsh plugin --profile web add github:CatmaoU/dsh-plugin-compat
 # 或本地 tgz:
-dsh plugin --profile web install ./dsh-plugin-compat-0.1.0.tgz
+dsh plugin --profile web install ./dsh-plugin-compat-0.2.0.tgz
 ```
 
-重启 DSH 后,插件在每次启动时自动完成:市场注入 + patch 巡检 + 装载器回拉。
+重启 DSH 后,插件在每次启动时自动完成:市场注入 + patch 巡检 + 装载器回拉
++ sidebar 布局投影(client 半,仅 web 端)。
 
 ## FAQ
 

@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-compat",
-  "version": "0.1.0",
-  "description": "DSH 插件兼容层(Plugin Compat):规则驱动的兼容/共存修复宿主。v0.1.0 内置 skin-market-protect 规则——让被皮肤市场目录误登记为皮肤的 gal-view / dsh-reasoning-effort / dsh-skin-market 免遭 reconcile 自动禁用,三者共存且正常运行;任意实例/任意时机写回的禁用行会被自动清理并拉回启用态。后续所有插件兼容问题统一以兼容规则追加在本插件。",
+  "version": "0.2.0",
+  "description": "DSH 插件兼容层(Plugin Compat):规则驱动的兼容/共存修复宿主。v0.1.0 内置 skin-market-protect 规则——让被皮肤市场目录误登记为皮肤的 gal-view / dsh-reasoning-effort / dsh-skin-market 免遭 reconcile 自动禁用,三者共存且正常运行;任意实例/任意时机写回的禁用行会被自动清理并拉回启用态。v0.2.0 新增 UI 布局修复(client 半):把「展开工具调用」开关与「临时会话」按钮从互相重叠的 sidebar footer 重排到「记忆系统」与「工作区」之间,并对齐记忆系统按钮的图标/首字位置。后续所有插件兼容问题(含 UI 布局冲突)统一以兼容规则追加在本插件。",
   "type": "module",
   "main": "lib/index.js",
   "files": [
@@ -11,16 +11,22 @@
   ],
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/rules.js && node --check lib/market-protect.js && node --check lib/patch-clean.js && node --check lib/market-lifecycle.js",
+    "check": "node --check lib/index.js && node --check lib/rules.js && node --check lib/market-protect.js && node --check lib/patch-clean.js && node --check lib/market-lifecycle.js && node --check lib/client.js",
     "pack": "npm pack"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "immediately": true
     }
   },
   "engines": {
